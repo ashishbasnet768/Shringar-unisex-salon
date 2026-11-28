@@ -543,6 +543,14 @@ const LOOKBOOK_ITEMS = [
         src: 'public/images/WhatsApp_Image_2026-11-23_at_16.28.16_c98a3709.jpeg',
         label: 'Party Makeup',
       },
+      {
+        src: 'public/images/bridal_festive_edited_1795865097515.jpg',
+        label: 'Festive & Party Soft Glam',
+      },
+      {
+        src: 'public/images/bridal_traditional_edited_1795875898927.jpg',
+        label: 'Traditional Bridal Glam',
+      },
     ],
   },
   {
