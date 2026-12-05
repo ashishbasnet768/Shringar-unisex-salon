@@ -45,6 +45,7 @@
             <a href="#products" class="nav-link">Products</a>
             <a href="#lookbook" class="nav-link">The lookbook</a>
             <a href="#location" class="nav-link">Location</a>
+            <a href="#reviews" class="nav-link">Reviews</a>
           </nav>
 
           <button type="button" class="btn-burgundy header-cta" data-open-booking="">
@@ -76,6 +77,7 @@
           <a href="#products" class="mobile-nav-link">Products</a>
           <a href="#lookbook" class="mobile-nav-link">The lookbook</a>
           <a href="#location" class="mobile-nav-link">Location</a>
+          <a href="#reviews" class="mobile-nav-link">Reviews</a>
           <button type="button" class="btn-burgundy mobile-cta" data-open-booking="">
             <span>Book a visit</span>
             <span aria-hidden="true">↗</span>
@@ -344,7 +346,119 @@
         </div>
       </section>
 
-      <!-- Section 6: Burgundy CTA Band -->
+      <!-- Section 6: Client Reviews & Feedback -->
+      <section class="section-blush" id="reviews">
+        <div class="container">
+          <div class="editorial-header">
+            <div>
+              <p class="eyebrow">CLIENT REVIEWS</p>
+              <h2 class="section-heading">
+                Share your <span class="heading-italic-burgundy">experience.</span>
+              </h2>
+            </div>
+            <p class="header-aside">
+              Visited Shringar recently? Leave a note here or share your rating on Google Maps.
+            </p>
+          </div>
+
+          <div class="reviews-layout">
+            <div class="reviews-form-card">
+              <p class="eyebrow">WRITE A REVIEW</p>
+              <h3 class="reviews-card-heading">Tell us about your visit</h3>
+
+              <form id="studio-review-form" class="reviews-form" novalidate>
+                <div class="form-field">
+                  <span class="field-label" id="review-rating-label">Your Rating *</span>
+                  <div class="review-rating-row">
+                    <div class="review-star-picker" id="review-star-picker" role="group" aria-labelledby="review-rating-label">
+                      <button type="button" class="review-star-btn is-selected" data-review-star="1" aria-label="1 out of 5 stars" aria-pressed="true">★</button>
+                      <button type="button" class="review-star-btn is-selected" data-review-star="2" aria-label="2 out of 5 stars" aria-pressed="true">★</button>
+                      <button type="button" class="review-star-btn is-selected" data-review-star="3" aria-label="3 out of 5 stars" aria-pressed="true">★</button>
+                      <button type="button" class="review-star-btn is-selected" data-review-star="4" aria-label="4 out of 5 stars" aria-pressed="true">★</button>
+                      <button type="button" class="review-star-btn is-selected" data-review-star="5" aria-label="5 out of 5 stars" aria-pressed="true">★</button>
+                    </div>
+                    <span class="review-rating-caption" id="review-rating-caption">5 / 5 — Loved it</span>
+                  </div>
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-field">
+                    <label for="review-author" class="field-label">Your Name *</label>
+                    <input type="text" id="review-author" class="form-input" placeholder="Full name" required />
+                  </div>
+                  <div class="form-field">
+                    <label for="review-service" class="field-label">Studio / Service</label>
+                    <select id="review-service" class="form-input">
+                      <option value="Hair Studio">Hair Studio</option>
+                      <option value="Men’s Grooming">Men’s Grooming</option>
+                      <option value="Makeup & Bridal">Makeup &amp; Bridal</option>
+                      <option value="Nails Studio">Nails Studio</option>
+                      <option value="Beauty & Threading">Beauty &amp; Threading</option>
+                      <option value="Facial & Skin">Facial &amp; Skin</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="review-comment" class="field-label">Your Review *</label>
+                  <textarea
+                    id="review-comment"
+                    rows="3"
+                    class="form-input"
+                    placeholder="Share what you loved about your haircut, makeup, nails, or care..."
+                    required
+                  ></textarea>
+                </div>
+
+                <p class="form-error" id="review-form-error" role="alert" hidden></p>
+                <p class="form-success" id="review-form-success" role="status" hidden></p>
+
+                <button type="submit" class="btn-burgundy" id="review-submit-btn" style="width: 100%;">
+                  <span>Post review</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </form>
+            </div>
+
+            <div class="reviews-feed-col">
+              <div class="reviews-google-card">
+                <div>
+                  <p class="eyebrow">GOOGLE MAPS LISTING</p>
+                  <h3 class="reviews-google-title">Verified Reviews on Google</h3>
+                  <p class="reviews-google-copy">
+                    Read client ratings or post your official review directly on Shringar Unisex Salon &amp; Makeup Studio’s Google Maps profile.
+                  </p>
+                </div>
+                <div class="reviews-google-actions">
+                  <a
+                    href="https://www.google.com/maps/place/Shringar+unisex+salon+%26+Make-up+Studio/@27.6932626,85.3688654,17z/data=!3m1!4b1!4m6!3m5!1s0x39eb1b001f20bdad:0xd8fcc2e0f1a87e5a!8m2!3d27.6932626!4d85.3688654!16s%2Fg%2F11nvw0dv5b?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn-burgundy"
+                  >
+                    <span>Review on Google Maps</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                  <a
+                    href="https://www.google.com/maps/place/Shringar+unisex+salon+%26+Make-up+Studio/@27.6932626,85.3688654,17z/data=!3m1!4b1!4m6!3m5!1s0x39eb1b001f20bdad:0xd8fcc2e0f1a87e5a!8m2!3d27.6932626!4d85.3688654!16s%2Fg%2F11nvw0dv5b?entry=ttu&g_ep=EgoyMDI2MTExOC4xIKXMDSoASAFQAw%3D%3D"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="underline-cta"
+                  >
+                    <span>Read Google Reviews</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+
+              <div class="reviews-summary-bar" id="reviews-summary-bar"></div>
+              <div class="reviews-list" id="reviews-list"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 7: Burgundy CTA Band -->
       <section class="cta-burgundy-band">
         <div class="container cta-band-inner">
           <p class="cta-band-kicker">YOUR NEXT BEAUTIFUL MOMENT</p>
@@ -409,11 +523,18 @@
    <script type="module">
   // Import the functions you need from the SDKs you need
   import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+  import {
+    getFirestore,
+    collection,
+    addDoc,
+    getDocs,
+    query,
+    where,
+    limit,
+    serverTimestamp,
+  } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
   // Your web app's Firebase configuration
-  // For Firebase JS SDK v7.20.0 and later, measurementId is optional
   const firebaseConfig = {
     apiKey: "AIzaSyB1lf_89ObmsXOa5E2ZdmkUYhuOzRbUVp4",
     authDomain: "shringar-unisex-salon.firebaseapp.com",
@@ -424,8 +545,52 @@ import { getFirestore } from "https://www.gstatic.com/firebasejs/13.4.0/firebase
     measurementId: "G-231588WEJ2"
   };
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);</script>
+  try {
+    // Initialize Firebase
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.SHRINGAR_FIREBASE = {
+      app,
+      db,
+      submitReview: async ({ name, rating, comment, service }) => {
+        const docRef = await addDoc(collection(db, "reviews"), {
+          name,
+          rating: Number(rating),
+          comment,
+          service,
+          createdAt: serverTimestamp(),
+          approved: true,
+        });
+        return {
+          id: docRef.id,
+          name,
+          rating: Number(rating),
+          comment,
+          service,
+          createdAt: new Date(),
+          approved: true,
+        };
+      },
+      fetchApprovedReviews: async () => {
+        const approvedQuery = query(
+          collection(db, "reviews"),
+          where("approved", "==", true),
+          limit(50)
+        );
+        const snapshot = await getDocs(approvedQuery);
+        return snapshot.docs.map((docSnap) => ({
+          id: docSnap.id,
+          ...docSnap.data(),
+        }));
+      },
+    };
+  } catch (err) {
+    window.SHRINGAR_FIREBASE_ERROR = err;
+    console.error("Firebase initialization failed:", err);
+  } finally {
+    window.dispatchEvent(new CustomEvent("shringar:firebase-ready"));
+  }
+</script>
   </body>
 </html>

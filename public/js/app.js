@@ -678,6 +678,167 @@
     }
   }
 
+  // Client Reviews & Feedback (Firebase Firestore `reviews` collection + Google Maps link)
+  const RATING_CAPTIONS = {
+    1: '1 / 5 — Needs care',
+    2: '2 / 5 — Fair visit',
+    3: '3 / 5 — Good visit',
+    4: '4 / 5 — Great experience',
+    5: '5 / 5 — Loved it',
+  };
+  let selectedReviewRating = 5;
+  let isSubmittingReview = false;
+  let loadedFirestoreReviews = [];
+
+  function formatReviewDate(createdAt) {
+    if (!createdAt) return 'Recent visit';
+    try {
+      const date =
+        typeof createdAt.toDate === 'function'
+          ? createdAt.toDate()
+          : createdAt.seconds
+          ? new Date(createdAt.seconds * 1000)
+          : new Date(createdAt);
+      if (Number.isNaN(date.getTime())) return 'Recent visit';
+      return date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric',
+      });
+    } catch {
+      return 'Recent visit';
+    }
+  }
+
+  function getCreatedAtMillis(createdAt) {
+    if (!createdAt) return 0;
+    if (typeof createdAt.toMillis === 'function') return createdAt.toMillis();
+    if (createdAt.seconds) return createdAt.seconds * 1000;
+    const ms = new Date(createdAt).getTime();
+    return Number.isNaN(ms) ? 0 : ms;
+  }
+
+  function setReviewStarRating(rating) {
+    selectedReviewRating = Math.min(5, Math.max(1, Number(rating) || 5));
+    document.querySelectorAll('[data-review-star]').forEach((btn) => {
+      const val = Number(btn.getAttribute('data-review-star'));
+      const active = val <= selectedReviewRating;
+      btn.classList.toggle('is-selected', active);
+      btn.setAttribute('aria-pressed', val === selectedReviewRating ? 'true' : 'false');
+    });
+    const captionEl = document.getElementById('review-rating-caption');
+    if (captionEl) {
+      captionEl.textContent = RATING_CAPTIONS[selectedReviewRating] || '';
+    }
+  }
+
+  async function waitForFirebaseReady(timeoutMs = 8000) {
+    if (window.SHRINGAR_FIREBASE) return window.SHRINGAR_FIREBASE;
+    if (window.SHRINGAR_FIREBASE_ERROR) {
+      throw window.SHRINGAR_FIREBASE_ERROR;
+    }
+
+    return new Promise((resolve, reject) => {
+      let timerId = 0;
+      const cleanup = () => {
+        window.clearTimeout(timerId);
+        window.removeEventListener('shringar:firebase-ready', onReady);
+      };
+      const onReady = () => {
+        cleanup();
+        if (window.SHRINGAR_FIREBASE) {
+          resolve(window.SHRINGAR_FIREBASE);
+        } else {
+          reject(window.SHRINGAR_FIREBASE_ERROR || new Error('Firebase could not be initialized.'));
+        }
+      };
+      window.addEventListener('shringar:firebase-ready', onReady, { once: true });
+      timerId = window.setTimeout(() => {
+        cleanup();
+        reject(new Error('Connection to Firebase timed out. Please check your internet connection.'));
+      }, timeoutMs);
+    });
+  }
+
+  async function loadApprovedReviewsFromFirestore() {
+    try {
+      const fb = await waitForFirebaseReady(10000);
+      const docs = await fb.fetchApprovedReviews();
+      const merged = new Map();
+      docs.forEach((docItem) => {
+        merged.set(docItem.id, docItem);
+      });
+      // Keep any newly posted session review visible if Firestore read rules or lag delay it
+      loadedFirestoreReviews.forEach((existingItem) => {
+        if (!merged.has(existingItem.id) && existingItem._justSubmitted) {
+          merged.set(existingItem.id, existingItem);
+        }
+      });
+      loadedFirestoreReviews = Array.from(merged.values()).sort(
+        (a, b) => getCreatedAtMillis(b.createdAt) - getCreatedAtMillis(a.createdAt)
+      );
+      renderReviewsSection();
+    } catch (err) {
+      console.warn('Unable to load reviews from Firestore:', err);
+    }
+  }
+
+  function renderReviewsSection() {
+    const summaryEl = document.getElementById('reviews-summary-bar');
+    const listEl = document.getElementById('reviews-list');
+    if (!summaryEl || !listEl) return;
+
+    const reviews = loadedFirestoreReviews;
+    if (reviews.length === 0) {
+      summaryEl.innerHTML = `<span class="eyebrow">GUESTBOOK NOTES</span>`;
+      listEl.innerHTML = `
+        <div class="reviews-empty-card">
+          <p class="reviews-empty-title">Be the first to leave a studio note</p>
+          <p class="reviews-empty-copy">
+            Share your experience using the form, or browse verified client feedback on our Google Maps listing above.
+          </p>
+        </div>`;
+      return;
+    }
+
+    const avg = (
+      reviews.reduce((sum, r) => sum + (Number(r.rating) || 5), 0) / reviews.length
+    ).toFixed(1);
+
+    summaryEl.innerHTML = `
+      <span class="eyebrow">GUESTBOOK NOTES</span>
+      <span class="reviews-avg-pill">
+        <span class="reviews-avg-star" aria-hidden="true">★</span>
+        <span>${escapeHtml(avg)} · ${reviews.length} ${reviews.length === 1 ? 'review' : 'reviews'}</span>
+      </span>`;
+
+    listEl.innerHTML = reviews
+      .map((rev) => {
+        const ratingNum = Math.min(5, Math.max(1, Number(rev.rating) || 5));
+        const stars = '★'.repeat(ratingNum);
+        const emptyStars = '☆'.repeat(5 - stars.length);
+        const reviewerName = rev.name || rev.author || 'Guest';
+        const dateLabel = formatReviewDate(rev.createdAt);
+        return `
+          <article class="review-item-card">
+            <div class="review-item-top">
+              <div class="review-item-stars" aria-label="${escapeHtml(String(ratingNum))} out of 5 stars">
+                <span>${stars}</span><span class="review-item-stars-muted">${emptyStars}</span>
+              </div>
+              <span class="review-item-service">${escapeHtml(rev.service || 'Shringar Studio')}</span>
+            </div>
+            <p class="review-item-quote">“${escapeHtml(rev.comment)}”</p>
+            <div class="review-item-footer">
+              <div>
+                <span class="review-item-author">${escapeHtml(reviewerName)}</span>
+                <span class="review-item-date"> · ${escapeHtml(dateLabel)}</span>
+              </div>
+            </div>
+          </article>`;
+      })
+      .join('');
+  }
+
   function initListeners() {
     const mobileToggle = document.getElementById('mobile-menu-toggle');
     const mobileDrawer = document.getElementById('mobile-drawer');
@@ -726,6 +887,14 @@
       if (e.target.closest('#products-mobile-toggle')) {
         showAllProductsMobile = !showAllProductsMobile;
         renderProductsShowcase();
+        return;
+      }
+
+      const reviewStarBtn = e.target.closest('[data-review-star]');
+      if (reviewStarBtn) {
+        if (!isSubmittingReview) {
+          setReviewStarRating(reviewStarBtn.getAttribute('data-review-star'));
+        }
         return;
       }
 
@@ -786,7 +955,95 @@
       }
     });
 
-    document.addEventListener('submit', (e) => {
+    document.addEventListener('submit', async (e) => {
+      if (e.target.id === 'studio-review-form') {
+        e.preventDefault();
+        if (isSubmittingReview) return;
+
+        const form = e.target;
+        const name = document.getElementById('review-author')?.value.trim() || '';
+        const service = document.getElementById('review-service')?.value || 'Hair Studio';
+        const comment = document.getElementById('review-comment')?.value.trim() || '';
+        const rating = Number(selectedReviewRating);
+        const errorEl = document.getElementById('review-form-error');
+        const successEl = document.getElementById('review-form-success');
+        const submitBtn = document.getElementById('review-submit-btn');
+        const submitLabel = submitBtn?.querySelector('span');
+
+        if (successEl) successEl.hidden = true;
+
+        let err = '';
+        if (name.length < 2) {
+          err = 'Please enter your name.';
+        } else if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+          err = 'Please select a star rating.';
+        } else if (comment.length < 2) {
+          err = 'Please write your review.';
+        }
+
+        if (err) {
+          if (errorEl) {
+            errorEl.textContent = err;
+            errorEl.hidden = false;
+          }
+          return;
+        }
+
+        if (errorEl) errorEl.hidden = true;
+
+        isSubmittingReview = true;
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.setAttribute('aria-busy', 'true');
+        }
+        if (submitLabel) submitLabel.textContent = 'Posting review...';
+
+        try {
+          const fb = await waitForFirebaseReady();
+          const savedReview = await fb.submitReview({
+            name,
+            rating,
+            comment,
+            service,
+          });
+
+          loadedFirestoreReviews = [
+            { ...savedReview, _justSubmitted: true },
+            ...loadedFirestoreReviews.filter((item) => item.id !== savedReview.id),
+          ];
+          renderReviewsSection();
+
+          form.reset();
+          setReviewStarRating(5);
+
+          if (successEl) {
+            successEl.textContent = 'Thank you! Your review has been posted.';
+            successEl.hidden = false;
+          }
+          showToast('Thank you — your review has been posted');
+          void loadApprovedReviewsFromFirestore();
+        } catch (submitErr) {
+          const code = submitErr?.code || '';
+          const friendlyError =
+            code === 'permission-denied'
+              ? 'Unable to save your review: Firestore security rules on the "reviews" collection currently block creating reviews with approved: true.'
+              : 'Could not submit your review. Please check your internet connection and try again.';
+          if (errorEl) {
+            errorEl.textContent = friendlyError;
+            errorEl.hidden = false;
+          }
+          showToast('Could not submit review. Please try again.');
+        } finally {
+          isSubmittingReview = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.removeAttribute('aria-busy');
+          }
+          if (submitLabel) submitLabel.textContent = 'Post review';
+        }
+        return;
+      }
+
       if (e.target.id !== 'visit-booking-form') return;
       e.preventDefault();
 
@@ -1047,6 +1304,9 @@ function renderMapFallback(mapEl) {
       renderStudioGrid();
       renderProductsShowcase();
       renderLookbookGrid();
+      renderReviewsSection();
+      setReviewStarRating(5);
+      void loadApprovedReviewsFromFirestore();
       void initStudioLocationMap();
     } else if (pageType === 'services') {
       renderStudioGrid();
